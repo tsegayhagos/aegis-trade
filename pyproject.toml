@@ -1,0 +1,9 @@
+[project]
+name = "aegis-trade"
+version = "0.1.0"
+description = "Zero-Trust Agentic AI Forex & Prop-Firm Trading Platform with Smart Money Concepts Engine"
+requires-python = ">=3.12"
+
+[tool.pytest.ini_options]
+pythonpath = ["."]
+testpaths = ["tests"]
