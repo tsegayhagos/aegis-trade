@@ -39,6 +39,7 @@ class SQLiteStore:
             )
             """
         )
+        self._conn.execute("CREATE TABLE IF NOT EXISTS kv_state (key TEXT PRIMARY KEY, value_json TEXT NOT NULL)")
         self._conn.commit()
 
     def save_execution(self, report: ExecutionReport) -> None:
@@ -67,5 +68,10 @@ class SQLiteStore:
         ).fetchall()
         return [JournalEntry.model_validate_json(r[0]) for r in rows]
 
+    def save_kv(self, k: str, v: str) -> None:
+        self._conn.execute("INSERT OR REPLACE INTO kv_state (key, value_json) VALUES (?, ?)", (k, v)); self._conn.commit()
+    def load_kv(self, k: str) -> str | None:
+        r = self._conn.execute("SELECT value_json FROM kv_state WHERE key = ?", (k,)).fetchone()
+        return r[0] if r else None
     def close(self) -> None:
         self._conn.close()

@@ -28,6 +28,9 @@ SYMBOL_SPECS: dict[str, SymbolSpec] = {
     "XAGUSD": SymbolSpec(contract_size=5000.0, pip_size=0.01, point_size=0.001),
     "EURUSD": SymbolSpec(contract_size=100_000.0, pip_size=0.0001, point_size=0.00001),
     "GBPUSD": SymbolSpec(contract_size=100_000.0, pip_size=0.0001, point_size=0.00001),
+    "USDJPY": SymbolSpec(contract_size=100_000.0, pip_size=0.01, point_size=0.001),
+    "GBPJPY": SymbolSpec(contract_size=100_000.0, pip_size=0.01, point_size=0.001),
+    "EURJPY": SymbolSpec(contract_size=100_000.0, pip_size=0.01, point_size=0.001),
     "US30": SymbolSpec(contract_size=1.0, pip_size=1.0, point_size=0.1),
     "NAS100": SymbolSpec(contract_size=1.0, pip_size=1.0, point_size=0.1),
 }
@@ -62,7 +65,9 @@ def calculate_lot_size(
     max_lot_cap: float = 10.0,
 ) -> float:
     """Deterministic position sizer: AI never guesses lot size."""
-    spec = SYMBOL_SPECS.get(symbol.upper(), SYMBOL_SPECS["EURUSD"])
+    clean=symbol.upper().rstrip("M.RI");
+    if clean not in SYMBOL_SPECS: return 0.0
+    spec = SYMBOL_SPECS[clean]
     stop_dist = abs(entry_price - stop_loss)
     if equity <= 0 or risk_pct <= 0 or stop_dist <= 0:
         return 0.0
@@ -130,6 +135,9 @@ class RiskFirewall:
         now = (now or datetime.now(timezone.utc)).astimezone(timezone.utc)
         rules = account.prop_rules
         reasons: list[str] = []
+        if account.last_trade_at and account.last_trade_at.astimezone(timezone.utc).date() < now.date():
+            account.daily_trades_count = 0; account.consecutive_wins = 0; account.consecutive_losses = 0
+            account.day_start_balance = account.balance; account.day_start_equity = account.equity
         daily_dd, total_dd = self.compute_drawdowns(account)
 
         # 1. Hard Equity Kill-Switch (must trigger BEFORE Prop Firm violation)
