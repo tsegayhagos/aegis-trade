@@ -310,7 +310,7 @@ class PlatformState:
         self.marketplace: list[MarketplaceListing] = [
             MarketplaceListing(
                 listing_id="mkt_smc_gold_pro",
-                strategy_id=state.active_strategy_by_account.get(account_id, "smc_institutional_v1"),
+                strategy_id="smc_institutional_v1",
                 creator_name="Aegis Quant Desk",
                 title="Institutional SMC Gold & FX (Liquidity + BOS + FVG)",
                 description="Multi-timeframe Smart Money Concepts engine with Killzone & Prop Shield compliance.",
@@ -982,7 +982,7 @@ def create_app(db_path: Path | str | None = None) -> FastAPI:
             realized_r = round(d["profit"] / max(risk_dollars, 1.0), 2)
             entry = JournalEntry(
                 account_id=account_id,
-                strategy_id=state.active_strategy_by_account.get(account_id, "smc_institutional_v1"),
+                strategy_id="smc_institutional_v1",
                 symbol=d["symbol"],
                 direction=Direction.BUY,
                 planned_rr=2.5,
