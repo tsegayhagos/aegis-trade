@@ -57,8 +57,8 @@ class TelegramCoPilotNotifier:
 
         # 1. XAI Current Confidence & Top 2-3 Drivers
         xai = proposal.xai_explanation or {}
-        xai_prob = xai.get("calibrated_win_probability")
-        xai_prob_str = f"{float(xai_prob) * 100:.1f}%" if xai_prob is not None else f"{proposal.combined_score * 100:.1f}%"
+        xai_prob = xai.get("win_probability_pct")
+        xai_prob_str = f"{float(xai_prob):.1f}%" if xai_prob is not None else f"{proposal.combined_score * 100:.1f}%"
         xai_regime = xai.get("regime", s.regime_tag)
         drivers = xai.get("top_drivers", [])[:3]
         driver_str = " | ".join(

@@ -310,7 +310,7 @@ class PlatformState:
         self.marketplace: list[MarketplaceListing] = [
             MarketplaceListing(
                 listing_id="mkt_smc_gold_pro",
-                strategy_id="smc_institutional_v1",
+                strategy_id=state.active_strategy_by_account.get(account_id, "smc_institutional_v1"),
                 creator_name="Aegis Quant Desk",
                 title="Institutional SMC Gold & FX (Liquidity + BOS + FVG)",
                 description="Multi-timeframe Smart Money Concepts engine with Killzone & Prop Shield compliance.",
@@ -656,8 +656,8 @@ def create_app(db_path: Path | str | None = None) -> FastAPI:
         state.store.save_execution(res.execution)
         acc.daily_trades_count += 1
         acc.last_trade_at = datetime.now(timezone.utc)
-        xai_prob = (prop.xai_explanation or {}).get("calibrated_win_probability")
-        xai_str = f"{float(xai_prob) * 100:.1f}%" if xai_prob is not None else "N/A"
+        xai_prob = (prop.xai_explanation or {}).get("win_probability_pct")
+        xai_str = f"{float(xai_prob):.1f}%" if xai_prob is not None else "N/A"
         exec_journal = JournalEntry(
             account_id=prop.account_id,
             strategy_id=prop.signal.strategy_id,
@@ -982,7 +982,7 @@ def create_app(db_path: Path | str | None = None) -> FastAPI:
             realized_r = round(d["profit"] / max(risk_dollars, 1.0), 2)
             entry = JournalEntry(
                 account_id=account_id,
-                strategy_id="smc_institutional_v1",
+                strategy_id=state.active_strategy_by_account.get(account_id, "smc_institutional_v1"),
                 symbol=d["symbol"],
                 direction=Direction.BUY,
                 planned_rr=2.5,
@@ -1171,7 +1171,7 @@ def create_app(db_path: Path | str | None = None) -> FastAPI:
                 "win_rate_pct": round(wr, 1),
                 "net_pnl_usd": round(net_pnl, 2),
                 "avg_r": round(avg_r, 2),
-                "rl_trials": int(rl_info.get("trials", 0)),
+                "rl_trials": int(rl_info.get("arm_pulls", 0)),
                 "rl_mean_reward": float(rl_info.get("mean_reward", 0.0)),
             },
             "news_events": news_items,
